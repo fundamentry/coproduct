@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Equatable } from '@fundamentry/trait';
 
+import { Absent } from '#project/option';
+
 import { Failure } from './Failure.js';
 import { type Result } from './Result.js';
 import { Success } from './Success.js';
@@ -37,6 +39,22 @@ describe('Failure', () => {
 
       expect(project).not.toHaveBeenCalled();
       expect(outcome).toBe(failure);
+    });
+  });
+
+  describe('getOr', () => {
+    it('must return the fallback', () => {
+      const fallback = Symbol('fallback');
+
+      expect(new Failure(error).getOr(fallback)).toBe(fallback);
+    });
+
+    it('must return the fallback when called through the wider Result contract', () => {
+      const result: Result<symbol, symbol> = new Failure(error);
+
+      const outcome: symbol | undefined = result.getOr(undefined);
+
+      expect(outcome).toBeUndefined();
     });
   });
 
@@ -141,6 +159,20 @@ describe('Failure', () => {
       expect(fallback).toHaveBeenCalledOnce();
       expect(fallback).toHaveBeenCalledWith(error);
       expect(result).toBe(returned);
+    });
+  });
+
+  describe('toOption', () => {
+    it('must return an Absent', () => {
+      expect(new Failure(error).toOption()).toBeInstanceOf(Absent);
+    });
+
+    it('must return an Absent when converted through the wider Result contract', () => {
+      const result: Result<symbol, symbol> = new Failure(error);
+
+      const option = result.toOption();
+
+      expect(Equatable.equals(option, new Absent())).toBe(true);
     });
   });
 

@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Equatable } from '@fundamentry/trait';
 
+import { Present } from '#project/option';
+
 import { Failure } from './Failure.js';
 import { type Result } from './Result.js';
 import { Success } from './Success.js';
@@ -32,6 +34,20 @@ describe('Success', () => {
       expect(project).toHaveBeenCalledOnce();
       expect(project).toHaveBeenCalledWith(value);
       expect(result).toBe(returned);
+    });
+  });
+
+  describe('getOr', () => {
+    it('must return the value', () => {
+      expect(new Success(value).getOr(Symbol('fallback'))).toBe(value);
+    });
+
+    it('must return the value when called through the wider Result contract', () => {
+      const result: Result<symbol, symbol> = new Success(value);
+
+      const outcome: symbol | undefined = result.getOr(undefined);
+
+      expect(outcome).toBe(value);
     });
   });
 
@@ -145,6 +161,23 @@ describe('Success', () => {
 
       expect(fallback).not.toHaveBeenCalled();
       expect(outcome).toBe(success);
+    });
+  });
+
+  describe('toOption', () => {
+    it('must return a new Present holding the value', () => {
+      const option = new Success(value).toOption();
+
+      expect(option).toBeInstanceOf(Present);
+      expect(option.value()).toBe(value);
+    });
+
+    it('must return a Present when converted through the wider Result contract', () => {
+      const result: Result<symbol, symbol> = new Success(value);
+
+      const option = result.toOption();
+
+      expect(Equatable.equals(option, new Present(value))).toBe(true);
     });
   });
 

@@ -1,5 +1,8 @@
 import { Equatable } from '@fundamentry/trait';
 
+// fallow-ignore-next-line circular-dependency -- used at call time only
+import { Absent } from '#project/option';
+
 import { type Result } from './Result.js';
 import { type Success } from './Success.js';
 
@@ -20,6 +23,10 @@ export class Failure<out E> implements Equatable {
 
   flatMap(_: (value: never) => void): this {
     return this;
+  }
+
+  getOr<T>(fallback: T): T {
+    return fallback;
   }
 
   getOrThrow(exception: (error: E) => Error): never {
@@ -45,6 +52,10 @@ export class Failure<out E> implements Equatable {
 
   orElse<T, F>(fallback: (error: E) => Result<T, F>): Result<T, F> {
     return fallback(this.#error);
+  }
+
+  toOption(): Absent {
+    return new Absent();
   }
 
   [Equatable.symbol](other: unknown): boolean {

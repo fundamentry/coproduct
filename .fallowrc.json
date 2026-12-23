@@ -58,7 +58,9 @@
       },
       {
         "from": "result",
-        "allow": []
+        "allow": [
+          "option"
+        ]
       }
     ]
   },
