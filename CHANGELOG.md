@@ -1,3 +1,9 @@
+## 1.5.0
+
+### 🚀 Features
+
+- add 'getOr' and 'toOption' to 'Result' ([1a9dc97](https://github.com/fundamentry/coproduct/commit/1a9dc97))
+
 ## 1.4.0
 
 ### 🚀 Features
